@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>RetinaAI — Explainable Multi-Disease Screening</title>
+<meta name="description" content="AI-based multi-label retinal fundus screening research prototype">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app-shell">
+<header class="topbar">
+  <a class="brand" href="#home"><span class="brand-mark">◉</span><span>Retina<span>AI</span></span></a>
+  <nav>
+    <a href="#home">HOME</a><a href="#about">ABOUT</a><a href="#detect">AI DETECTION</a>
+    <a href="#how">HOW IT WORKS</a><a href="#dataset">DATASET</a><a href="#research">RESEARCH</a>
+    <a href="#results">RESULTS</a><a href="#team">TEAM</a>
+  </nav>
+  <a class="nav-cta" href="#detect">Analyze Image <span>→</span></a>
+</header>
+
+<main>
+<section id="home" class="hero section">
+  <div class="hero-copy">
+    <div class="eyebrow"><span></span> RESEARCH • SCREENING SUPPORT • EXPLAINABLE AI</div>
+    <h1>AI-Based <em>Multi-Disease</em><br>Detection from Retinal<br>Fundus Images</h1>
+    <p class="hero-sub">An explainable multi-label deep learning approach for retinal disease screening.</p>
+    <div class="hero-actions">
+      <a class="btn primary" href="#detect">Analyze Fundus Image <span>↗</span></a>
+      <a class="btn ghost" href="#how">Explore the Method <span>↓</span></a>
+    </div>
+    <div class="hero-note"><span class="pulse"></span> Prototype designed for research, education &amp; screening-support demonstration</div>
+  </div>
+  <div class="hero-visual">
+    <div class="orbit orbit1"></div><div class="orbit orbit2"></div>
+    <div class="retina-art"><div class="retina-core"></div><div class="vessel v1"></div><div class="vessel v2"></div><div class="vessel v3"></div><div class="vessel v4"></div><div class="vessel v5"></div></div>
+    <div class="float-card fc1"><b>45</b><small>RFMiD categories</small></div>
+    <div class="float-card fc2"><b>Multi-label</b><small>Independent sigmoid outputs</small></div>
+    <div class="scan-line"></div>
+  </div>
+</section>
+
+<section id="about" class="section light">
+  <div class="section-head"><div><div class="eyebrow">01 / ABOUT</div><h2>Screening that explains itself.</h2></div>
+  <p>Fundus photography provides a practical view of the optic disc, retinal vessels and macular region. This project studies whether deep learning can provide a useful first-level screening indication without replacing an ophthalmologist.</p></div>
+  <div class="stats-grid">
+    <div class="stat"><strong>3,200</strong><span>RFMiD colour fundus photographs</span></div>
+    <div class="stat"><strong>45</strong><span>Disease / pathology categories</span></div>
+    <div class="stat"><strong>6</strong><span>Proposed exhibition target outputs</span></div>
+    <div class="stat"><strong>100%</strong><span>Independent multi-label probabilities</span></div>
+  </div>
+</section>
+
+<section id="detect" class="section detection">
+  <div class="section-head"><div><div class="eyebrow">02 / AI DETECTION</div><h2>Analyze a fundus image.</h2></div>
+  <p>Upload → preview → quality check → analyze → predictions → explanation. The current UI is model-ready; connect your trained inference endpoint in <code>app.js</code>.</p></div>
+  <div class="detector">
+    <div class="upload-panel">
+      <div id="dropzone" class="dropzone">
+        <input id="fileInput" type="file" accept="image/*" hidden>
+        <div id="uploadPrompt"><div class="upload-icon">↑</div><h3>Drop fundus image here</h3><p>or click to browse • JPG / PNG</p><button class="btn small primary" id="browseBtn">Choose Image</button></div>
+        <img id="preview" alt="Fundus preview" hidden>
+      </div>
+      <div class="quality-row">
+        <div><span class="dot pending"></span><b>Image Quality</b><small id="qualityText">Waiting for image</small></div>
+        <span id="qualityBadge" class="badge neutral">NOT CHECKED</span>
+      </div>
+      <div class="quality-hints"><span>✓ Blur check</span><span>✓ Exposure check</span><span>✓ Artifact check</span><span>✓ Fundus validation</span></div>
+      <button class="btn analyze-btn" id="analyzeBtn" disabled>Analyze Image <span>→</span></button>
+      <div id="progress" class="progress-wrap" hidden><div class="progress-track"><div id="progressBar"></div></div><span id="progressText">Preprocessing…</span></div>
+    </div>
+
+    <div class="result-panel">
+      <div class="result-top"><div><div class="eyebrow">ANALYSIS RESULT</div><h3 id="resultStatus">Ready for analysis</h3></div><span id="riskBadge" class="risk neutral">● NO RESULT</span></div>
+      <div id="resultEmpty" class="result-empty"><div class="big-icon">◎</div><h3>Your results will appear here</h3><p>Predictions are displayed independently because multiple conditions may be present in one image.</p></div>
+      <div id="resultContent" hidden>
+        <div class="result-summary"><div><span>Detected conditions</span><b id="detectedCount">0</b></div><div><span>Highest probability</span><b id="highestProb">—</b></div><div><span>Model mode</span><b>Multi-label</b></div></div>
+        <div id="predictionList" class="prediction-list"></div>
+        <button class="link-btn" id="camBtn">View Grad-CAM explanation →</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="camSection" class="cam-section" hidden>
+    <div class="cam-head"><div><div class="eyebrow">EXPLAINABLE AI</div><h3>Why did the model predict this?</h3></div><span class="badge">GRAD-CAM</span></div>
+    <div class="cam-grid">
+      <div><div class="img-label">ORIGINAL IMAGE</div><div class="cam-placeholder original"><img id="camOriginal"></div></div>
+      <div><div class="img-label">GRAD-CAM HEATMAP</div><div class="cam-placeholder heat"><img id="camHeatmap" style="width:100%; height:100%; object-fit:cover; border-radius:12px;"></div></div>
+      <div><div class="img-label">OVERLAY</div><div class="cam-placeholder overlay"><img id="camOverlay"></div></div>
+    </div>
+    <p class="disclaimer"><b>Interpretation note:</b> The heatmap represents model interpretation and is not proof of a clinical finding or a clinical diagnosis.</p>
+  </div>
+</section>
+
+<section id="how" class="section light">
+  <div class="section-head"><div><div class="eyebrow">03 / HOW IT WORKS</div><h2>Two branches. One fused view.</h2></div><p>The proposed lighter dual-branch architecture combines complementary feature representations before independent sigmoid outputs.</p></div>
+  <div class="pipeline">
+    <div class="pipe-node">FUNDUS<br><small>IMAGE</small></div><i>↓</i><div class="pipe-node">QUALITY<br><small>CHECK</small></div><i>↓</i><div class="pipe-node">PREPROCESS<br><small>+ AUGMENT</small></div>
+    <div class="branch-wrap"><div class="branch"><span>SEMANTIC BRANCH</span><strong>ConvNeXt</strong><small>Semantic features</small></div><div class="branch"><span>STRUCTURAL BRANCH</span><strong>U-Net</strong><small>Structural features</small></div></div>
+    <div class="pipe-node fusion">FEATURE<br><small>FUSION</small></div><i>↓</i><div class="pipe-node sigmoid">SIGMOID<br><small>OUTPUT</small></div><i>↓</i><div class="pipe-node">MULTIPLE<br><small>PREDICTIONS</small></div><i>↓</i><div class="pipe-node cam-node">GRAD-CAM<br><small>EXPLANATION</small></div>
+  </div>
+  <div class="model-cards">
+    <article><span>BASELINE</span><h3>EfficientNet-B0</h3><p>Lightweight transfer-learning reference for accuracy, speed and deployment feasibility.</p></article>
+    <article><span>TRANSFORMER</span><h3>Swin Transformer</h3><p>Hierarchical window-based self-attention for modern representation learning.</p></article>
+    <article class="featured"><span>PROPOSED</span><h3>Dual Branch</h3><p>Complementary feature fusion aligned with the project's multi-label research gap.</p></article>
+    <article><span>EXPLAINABLE</span><h3>Attention CNN</h3><p>Attention-enhanced classification paired with imbalance-aware learning and Grad-CAM.</p></article>
+  </div>
+</section>
+
+<section id="dataset" class="section dataset">
+  <div class="section-head"><div><div class="eyebrow">04 / DATASET</div><h2>RFMiD at a glance.</h2></div><p>The primary dataset is the Retinal Fundus Multi-Disease Image Dataset, with heterogeneous acquisition and a highly uneven disease distribution.</p></div>
+  <div class="dataset-grid">
+    <div class="dataset-card big"><span class="tag">PRIMARY DATASET</span><strong>RFMiD</strong><p>3,200 colour fundus photographs collected in India, annotated for multiple retinal diseases and pathological conditions.</p><div class="mini-stats"><span><b>1,920</b> Train</span><span><b>640</b> Validation</span><span><b>640</b> Test</span></div></div>
+    <div class="dataset-card"><span class="tag">MULTI-LABEL</span><h3>45 categories</h3><p>Multiple pathological conditions can occur in the same image.</p></div>
+    <div class="dataset-card"><span class="tag">ACQUISITION</span><h3>Multiple cameras</h3><p>Different commercial fundus cameras introduce appearance and acquisition variation.</p></div>
+    <div class="dataset-card"><span class="tag">LIMITATION</span><h3>Class imbalance</h3><p>Frequent labels can dominate learning, motivating weighted loss, focal loss and class-aware sampling.</p></div>
+  </div>
+  <div class="chart-card"><div class="chart-head"><div><span class="tag">TRAINING SET</span><h3>Top label distribution</h3></div><span class="chart-note">Counts from uploaded RFMiD training labels</span></div><div id="datasetChart"></div></div>
+</section>
+
+<section id="research" class="section light">
+  <div class="section-head"><div><div class="eyebrow">05 / RESEARCH GAPS</div><h2>Four problems. One research direction.</h2></div><p>These gaps are directly reflected in the proposed methodology and evaluation plan.</p></div>
+  <div class="gap-grid">
+    <article><b>01</b><span>CLASS IMBALANCE</span><h3>Rare diseases can get overlooked.</h3><p>Investigate weighted BCE, focal loss, class-aware sampling and controlled augmentation.</p></article>
+    <article><b>02</b><span>MULTI-LABEL</span><h3>One image can contain multiple conditions.</h3><p>Independent sigmoid outputs avoid forcing every image into one mutually exclusive class.</p></article>
+    <article><b>03</b><span>EXPLAINABILITY</span><h3>A probability isn't an explanation.</h3><p>Grad-CAM highlights image regions that influenced selected predictions.</p></article>
+    <article><b>04</b><span>MODEL COMPLEXITY</span><h3>Explore a lighter dual-branch alternative.</h3><p>ConvNeXt and U-Net feature branches are combined through feature fusion.</p></article>
+  </div>
+  <div class="imbalance">
+    <div><div class="eyebrow">CLASS IMBALANCE ANALYSIS</div><h3>Why macro-F1 matters.</h3><p>The uploaded training labels show substantial differences in class frequency. This makes overall accuracy alone an incomplete view of performance.</p><div class="loss-pills"><span>Weighted BCE</span><span>Focal Loss</span><span>Class-aware Sampling</span></div></div>
+    <div id="miniBars"></div>
+  </div>
+</section>
+
+<section id="results" class="section results">
+  <div class="section-head"><div><div class="eyebrow">06 / RESULTS</div><h2>Evaluation without invented numbers.</h2></div><p>The base paper explicitly says experimental results should be added only after models are trained and evaluated on a fixed test set.</p></div>
+  <div class="results-table">
+    <div class="table-row header"><span>MODEL</span><span>MACRO-F1</span><span>AUROC</span><span>AUPRC</span><span>INFERENCE</span></div>
+    <div class="table-row"><span>EfficientNet-B0</span><i>—</i><i>—</i><i>—</i><i>—</i></div>
+    <div class="table-row"><span>Swin Transformer</span><i>—</i><i>—</i><i>—</i><i>—</i></div>
+    <div class="table-row featured"><span>Dual Branch</span><i>—</i><i>—</i><i>—</i><i>—</i></div>
+    <div class="table-row"><span>Attention CNN + Grad-CAM</span><i>—</i><i>—</i><i>—</i><i>—</i></div>
+  </div>
+  <div class="metric-grid">
+    <div><b>Accuracy</b><small>Overall performance</small></div><div><b>Precision</b><small>Correctness of positives</small></div><div><b>Recall</b><small>Sensitivity to disease</small></div><div><b>F1</b><small>Precision–recall balance</small></div><div class="accent"><b>Macro-F1</b><small>Equal importance per disease</small></div><div class="accent"><b>AUPRC</b><small>Useful for uncommon positives</small></div><div><b>AUROC</b><small>Ranking across thresholds</small></div><div><b>Hamming Loss</b><small>Multi-label errors</small></div>
+  </div>
+</section>
+
+<section id="history" class="section history">
+  <div class="section-head"><div><div class="eyebrow">07 / HISTORY</div><h2>Previous analyses.</h2></div><button id="clearHistory" class="text-btn">Clear history</button></div>
+  <div id="historyList" class="history-list"></div>
+</section>
+
+<section id="team" class="section light">
+  <div class="section-head"><div><div class="eyebrow">08 / TEAM</div><h2>Base Paper Team 133</h2></div><p>Research prototype developed as an exhibition project.</p></div>
+  <div class="team-grid">
+    <div><span>01</span><h3>Aparna Baghel</h3><small>25BCE10363</small></div>
+    <div><span>02</span><h3>Sanjana Kumari</h3><small>25BCE10151</small></div>
+    <div><span>03</span><h3>Rabnoor Kaur Bhatia</h3><small>25BCE10566</small></div>
+    <div><span>04</span><h3>Arushi Sharma</h3><small>25BCE10638</small></div>
+    <div><span>05</span><h3>Bhumika Aswal</h3><small>25BCE10365</small></div>
+  </div>
+</section>
+
+<section class="section report-section">
+  <div><div class="eyebrow">SCREENING REPORT</div><h2>Generate a research report.</h2><p>After analysis, create a local report containing the uploaded image, probabilities, model information, timestamp and disclaimer.</p></div>
+  <button id="reportBtn" class="btn primary">Generate Analysis Report <span>↓</span></button>
+</section>
+</main>
+
+<footer><div class="brand"><span class="brand-mark">◉</span><span>Retina<span>AI</span></span></div><p>Research &amp; screening-support prototype • Not a clinical diagnostic tool</p><a href="#home">Back to top ↑</a></footer>
+</div>
+<script>window.DATASET_COUNTS = {"DR": 376, "MH": 317, "ODC": 282, "TSLN": 186, "DN": 138, "MYA": 101, "ARMD": 100, "BRVO": 73, "ODP": 65, "ODE": 58, "LS": 47, "RS": 43};</script>
+<script src="app.js"></script>
+</body>
+</html>

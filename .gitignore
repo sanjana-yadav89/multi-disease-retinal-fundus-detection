@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Archives & temporary scripts
+*.zip
+patch*.py
+test_inference.py
+
+# Unrelated root file
+/index.html
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
