@@ -1,4 +1,5 @@
-# RetinaAI — Multi-Label Retinal Fundus Disease Detection
+# MULTI-DISEASE DETECTION FROM RETINAL FUNDUS IMAGES
+### Towards Explainable Quantum Machine Learning for Retinal Disease Screening
 
 AI-based multi-label retinal fundus disease detection system using EfficientNet-B0 with live Grad-CAM explainability.
 
